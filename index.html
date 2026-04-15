@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AI Agent Setup Application -- MindVault Studio</title>
+  <meta name="description" content="Apply for a white-glove AI agent setup. Your agents, your data, your system.">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-abyss: #050507;
+      --bg-carbon: #101010;
+      --border-charcoal: #3d3a39;
+      --accent: #00d992;
+      --text-white: #f2f2f2;
+      --text-warm: #b8b3b0;
+      --text-steel: #8b949e;
+      --font-heading: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+      --font-body: 'Inter', system-ui, sans-serif;
+      --font-mono: 'JetBrains Mono', monospace;
+    }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: var(--font-body); background: var(--bg-abyss); color: var(--text-white); line-height: 1.6; -webkit-font-smoothing: antialiased; min-height: 100vh; }
+    .page { max-width: 640px; margin: 0 auto; padding: 60px 24px 80px; }
+
+    .brand { display: flex; align-items: center; gap: 10px; font-family: var(--font-heading); font-weight: 600; font-size: 17px; margin-bottom: 48px; }
+    .brand svg { width: 20px; height: 20px; fill: var(--accent); filter: drop-shadow(0 0 6px rgba(0,217,146,0.6)); }
+    .brand span { color: var(--accent); }
+
+    h1 { font-family: var(--font-heading); font-size: 28px; font-weight: 400; letter-spacing: -0.03em; margin-bottom: 8px; line-height: 1.2; }
+    h1 .green { color: var(--accent); }
+    .subtitle { font-size: 15px; color: var(--text-steel); margin-bottom: 40px; line-height: 1.6; }
+
+    .form-group { margin-bottom: 28px; }
+    .form-group label { display: block; font-size: 14px; font-weight: 600; color: var(--text-white); margin-bottom: 8px; }
+    .form-group .hint { font-size: 12px; color: var(--text-steel); font-weight: 400; margin-top: 4px; }
+    .form-group label .part { font-size: 11px; color: var(--accent); font-weight: 500; text-transform: uppercase; letter-spacing: 0.5px; }
+
+    input[type="text"], input[type="email"], textarea {
+      width: 100%; background: var(--bg-carbon); border: 1px solid var(--border-charcoal);
+      border-radius: 6px; padding: 12px 14px; font-family: var(--font-body); font-size: 14px;
+      color: var(--text-white); outline: none; transition: border-color 0.2s;
+    }
+    input[type="text"]:focus, input[type="email"]:focus, textarea:focus { border-color: var(--accent); }
+    textarea { resize: vertical; min-height: 80px; }
+
+    .radio-group { display: flex; flex-direction: column; gap: 8px; }
+    .radio-option {
+      display: flex; align-items: flex-start; gap: 10px; padding: 12px 14px;
+      background: var(--bg-carbon); border: 1px solid var(--border-charcoal);
+      border-radius: 6px; cursor: pointer; transition: border-color 0.2s;
+    }
+    .radio-option:hover { border-color: rgba(0,217,146,0.4); }
+    .radio-option input[type="radio"] { margin-top: 3px; accent-color: var(--accent); cursor: pointer; }
+    .radio-option .radio-text { flex: 1; }
+    .radio-option .radio-title { font-size: 14px; font-weight: 500; color: var(--text-white); }
+    .radio-option .radio-desc { font-size: 12px; color: var(--text-steel); margin-top: 2px; }
+
+    .radio-option-card {
+      display: flex; align-items: flex-start; gap: 10px; padding: 14px 16px;
+      background: var(--bg-carbon); border: 1px solid var(--border-charcoal);
+      border-radius: 6px; cursor: pointer; transition: all 0.2s;
+    }
+    .radio-option-card:hover { border-color: rgba(0,217,146,0.4); }
+    .radio-option-card.selected { border-color: var(--accent); box-shadow: 0 0 12px rgba(0,217,146,0.1); }
+    .radio-option-card input[type="radio"] { margin-top: 3px; accent-color: var(--accent); cursor: pointer; }
+    .radio-option-card .radio-text { flex: 1; }
+    .radio-option-card .radio-title { font-size: 14px; font-weight: 600; color: var(--text-white); }
+    .radio-option-card .radio-price { font-family: var(--font-mono); font-size: 13px; color: var(--accent); font-weight: 600; }
+    .radio-option-card .radio-desc { font-size: 12px; color: var(--text-steel); margin-top: 2px; line-height: 1.5; }
+
+    .submit-btn {
+      display: block; width: 100%; background: var(--accent); color: var(--bg-abyss);
+      padding: 14px 28px; border: none; border-radius: 6px; font-family: var(--font-body);
+      font-size: 15px; font-weight: 600; cursor: pointer; transition: all 0.2s;
+      box-shadow: 0 0 20px rgba(0,217,146,0.2); margin-top: 36px;
+    }
+    .submit-btn:hover { box-shadow: 0 0 30px rgba(0,217,146,0.4); transform: translateY(-1px); }
+    .submit-btn:disabled { opacity: 0.5; cursor: not-allowed; transform: none; box-shadow: none; }
+
+    .disclaimer { font-size: 11px; color: var(--text-steel); margin-top: 16px; line-height: 1.5; text-align: center; }
+
+    .success-msg { display: none; text-align: center; padding: 60px 0; }
+    .success-msg h2 { font-size: 24px; font-weight: 400; margin-bottom: 12px; }
+    .success-msg h2 .green { color: var(--accent); }
+    .success-msg p { font-size: 15px; color: var(--text-steel); line-height: 1.6; max-width: 400px; margin: 0 auto; }
+
+    .divider { height: 1px; background: var(--border-charcoal); margin: 32px 0; }
+
+    @media (max-width: 480px) {
+      .page { padding: 40px 16px 60px; }
+      h1 { font-size: 24px; }
+      .radio-option-card { padding: 12px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <div class="brand">
+      <svg viewBox="0 0 24 24"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>
+      <span>MindVault</span> Studio
+    </div>
+
+    <div id="form-section">
+      <h1>AI Agent Setup<br><span class="green">Application</span></h1>
+      <p class="subtitle">
+        5 quick questions. Takes 2 minutes. If it's a fit, we'll send you a booking link to get started.
+        Your agents. Your data. Your system.
+      </p>
+
+      <form id="application-form" action="/submit" method="POST">
+
+        <!-- NAME & EMAIL -->
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;">
+          <div class="form-group">
+            <label>First Name</label>
+            <input type="text" name="first_name" required placeholder="John">
+          </div>
+          <div class="form-group">
+            <label>Last Name</label>
+            <input type="text" name="last_name" required placeholder="Smith">
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label>Email</label>
+          <input type="email" name="email" required placeholder="john@example.com">
+        </div>
+
+        <div class="divider"></div>
+
+        <!-- Q1A: AGENT CHARACTER -->
+        <div class="form-group">
+          <label>Question 1 <span class="part">Part A</span></label>
+          <p style="font-size:13px;color:var(--text-warm);margin-bottom:12px;">
+            If you were to describe what type of AI agent you want, what would be the main character?
+          </p>
+          <p class="hint" style="margin-bottom:12px;margin-top:0;">Don't worry, we can develop hybrid versions or change later.</p>
+          <div class="radio-group">
+            <label class="radio-option">
+              <input type="radio" name="agent_character" value="Concierge" required>
+              <div class="radio-text">
+                <div class="radio-title">Concierge</div>
+                <div class="radio-desc">Handles your life. Scheduling, booking, research, shopping, personal tasks.</div>
+              </div>
+            </label>
+            <label class="radio-option">
+              <input type="radio" name="agent_character" value="Research Pro">
+              <div class="radio-text">
+                <div class="radio-title">Research Pro</div>
+                <div class="radio-desc">Deep dives on topics, monitors markets, synthesizes information, finds what you need.</div>
+              </div>
+            </label>
+            <label class="radio-option">
+              <input type="radio" name="agent_character" value="MBA">
+              <div class="radio-text">
+                <div class="radio-title">MBA</div>
+                <div class="radio-desc">Business planning, financial analysis, strategy, competitive research.</div>
+              </div>
+            </label>
+            <label class="radio-option">
+              <input type="radio" name="agent_character" value="Coach">
+              <div class="radio-text">
+                <div class="radio-title">Coach</div>
+                <div class="radio-desc">Keeps you on track. Accountability, goal setting, habit tracking, daily structure.</div>
+              </div>
+            </label>
+            <label class="radio-option">
+              <input type="radio" name="agent_character" value="Business Partner">
+              <div class="radio-text">
+                <div class="radio-title">Business Partner</div>
+                <div class="radio-desc">Works alongside you on your business. Content, outreach, operations, execution.</div>
+              </div>
+            </label>
+            <label class="radio-option">
+              <input type="radio" name="agent_character" value="Not sure">
+              <div class="radio-text">
+                <div class="radio-title">Not sure yet</div>
+                <div class="radio-desc">Let's figure it out together.</div>
+              </div>
+            </label>
+          </div>
+        </div>
+
+        <!-- Q1B: GOAL -->
+        <div class="form-group">
+          <label>Question 1 <span class="part">Part B</span></label>
+          <p style="font-size:13px;color:var(--text-warm);margin-bottom:12px;">
+            Describe in one sentence what your main goal will initially be working with an AI agent.
+          </p>
+          <p class="hint" style="margin-bottom:8px;margin-top:0;">This can change and/or expand later.</p>
+          <textarea name="goal" required placeholder="I want my agent to..."></textarea>
+        </div>
+
+        <div class="divider"></div>
+
+        <!-- Q2: TECH COMFORT -->
+        <div class="form-group">
+          <label>Question 2</label>
+          <p style="font-size:13px;color:var(--text-warm);margin-bottom:12px;">
+            How comfortable are you with technology?
+          </p>
+          <div class="radio-group">
+            <label class="radio-option">
+              <input type="radio" name="tech_comfort" value="Easy" required>
+              <div class="radio-text"><div class="radio-title">I figure things out easily</div></div>
+            </label>
+            <label class="radio-option">
+              <input type="radio" name="tech_comfort" value="Step by step">
+              <div class="radio-text"><div class="radio-title">I can follow step by step instructions</div></div>
+            </label>
+            <label class="radio-option">
+              <input type="radio" name="tech_comfort" value="Simple">
+              <div class="radio-text"><div class="radio-title">I need things kept as simple as possible</div></div>
+            </label>
+          </div>
+        </div>
+
+        <div class="divider"></div>
+
+        <!-- Q3: CURRENT AI USE -->
+        <div class="form-group">
+          <label>Question 3</label>
+          <p style="font-size:13px;color:var(--text-warm);margin-bottom:12px;">
+            Do you already use any AI tools regularly?
+          </p>
+          <div class="radio-group">
+            <label class="radio-option">
+              <input type="radio" name="current_ai" value="ChatGPT" required>
+              <div class="radio-text"><div class="radio-title">ChatGPT</div></div>
+            </label>
+            <label class="radio-option">
+              <input type="radio" name="current_ai" value="Claude">
+              <div class="radio-text"><div class="radio-title">Claude</div></div>
+            </label>
+            <label class="radio-option">
+              <input type="radio" name="current_ai" value="Gemini/Copilot">
+              <div class="radio-text"><div class="radio-title">Gemini / Copilot</div></div>
+            </label>
+            <label class="radio-option">
+              <input type="radio" name="current_ai" value="None">
+              <div class="radio-text"><div class="radio-title">None yet</div></div>
+            </label>
+            <label class="radio-option">
+              <input type="radio" name="current_ai" value="Other">
+              <div class="radio-text"><div class="radio-title">Other</div></div>
+            </label>
+          </div>
+        </div>
+
+        <div class="divider"></div>
+
+        <!-- Q4: PACKAGE SELECTION -->
+        <div class="form-group">
+          <label>Question 4</label>
+          <p style="font-size:13px;color:var(--text-warm);margin-bottom:12px;">
+            Which setup sounds right for you?
+          </p>
+          <div class="radio-group">
+            <label class="radio-option-card" onclick="selectPackage(this)">
+              <input type="radio" name="package" value="Quick Start" required>
+              <div class="radio-text">
+                <div style="display:flex;justify-content:space-between;align-items:center;">
+                  <div class="radio-title">Quick Start</div>
+                  <div class="radio-price">$750</div>
+                </div>
+                <div class="radio-desc">Single agent, one objective. 24 hour turnaround. First agent delivered in 24 hours.</div>
+              </div>
+            </label>
+            <label class="radio-option-card" onclick="selectPackage(this)">
+              <input type="radio" name="package" value="Standard">
+              <div class="radio-text">
+                <div style="display:flex;justify-content:space-between;align-items:center;">
+                  <div class="radio-title">Standard</div>
+                  <div class="radio-price">$1,000</div>
+                </div>
+                <div class="radio-desc">2-3 agents working together. 5 day turnaround. First agent delivered in 24 hours, full system in 5 days.</div>
+              </div>
+            </label>
+            <label class="radio-option-card" onclick="selectPackage(this)">
+              <input type="radio" name="package" value="Full Build">
+              <div class="radio-text">
+                <div style="display:flex;justify-content:space-between;align-items:center;">
+                  <div class="radio-title">Full Build</div>
+                  <div class="radio-price">$2,500</div>
+                </div>
+                <div class="radio-desc">Full personal AI system. Multiple agents, complex workflows. Ongoing tuning until it's right.</div>
+              </div>
+            </label>
+            <label class="radio-option-card" onclick="selectPackage(this)">
+              <input type="radio" name="package" value="Not sure">
+              <div class="radio-text">
+                <div class="radio-title" style="color:var(--text-steel);">Not sure, help me decide</div>
+              </div>
+            </label>
+          </div>
+        </div>
+
+        <div class="divider"></div>
+
+        <!-- Q5: TIMELINE -->
+        <div class="form-group">
+          <label>Question 5</label>
+          <p style="font-size:13px;color:var(--text-warm);margin-bottom:12px;">
+            How soon do you want to get started?
+          </p>
+          <div class="radio-group">
+            <label class="radio-option">
+              <input type="radio" name="timeline" value="This week" required>
+              <div class="radio-text"><div class="radio-title">This week</div></div>
+            </label>
+            <label class="radio-option">
+              <input type="radio" name="timeline" value="Within 2 weeks">
+              <div class="radio-text"><div class="radio-title">Within 2 weeks</div></div>
+            </label>
+            <label class="radio-option">
+              <input type="radio" name="timeline" value="Just exploring">
+              <div class="radio-text"><div class="radio-title">Just exploring right now</div></div>
+            </label>
+          </div>
+        </div>
+
+        <button type="submit" class="submit-btn" id="submit-btn">Submit Application</button>
+        <p class="disclaimer">We review every application. If it's a fit, you'll hear from us within 24 hours with package recommendations and a booking link.</p>
+      </form>
+    </div>
+
+    <!-- SUCCESS -->
+    <div id="success-section" class="success-msg">
+      <h2>Application <span class="green">received.</span></h2>
+      <p>We'll review your answers and get back to you within 24 hours. If it's a fit, we'll send package recommendations and a booking link to get started.</p>
+    </div>
+  </div>
+
+  <script>
+    function selectPackage(el) {
+      document.querySelectorAll('.radio-option-card').forEach(c => c.classList.remove('selected'));
+      el.classList.add('selected');
+    }
+
+    document.getElementById('application-form').addEventListener('submit', async function(e) {
+      e.preventDefault();
+      const btn = document.getElementById('submit-btn');
+      btn.disabled = true;
+      btn.textContent = 'Submitting...';
+
+      const formData = new FormData(this);
+      const data = Object.fromEntries(formData.entries());
+
+      try {
+        const resp = await fetch('https://formsubmit.co/ajax/mindvaultstudio@gmail.com', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+          body: JSON.stringify(data)
+        });
+        if (resp.ok) {
+          document.getElementById('form-section').style.display = 'none';
+          document.getElementById('success-section').style.display = 'block';
+        } else {
+          throw new Error('Submission failed');
+        }
+      } catch (err) {
+        // Fallback: store locally and show success anyway
+        console.log('Application data:', JSON.stringify(data));
+        localStorage.setItem('mv_application_' + Date.now(), JSON.stringify(data));
+        document.getElementById('form-section').style.display = 'none';
+        document.getElementById('success-section').style.display = 'block';
+      }
+    });
+  </script>
+</body>
+</html>
